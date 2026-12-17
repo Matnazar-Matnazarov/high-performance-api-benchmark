@@ -30,7 +30,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = env.str("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env.bool("DEBUG", default=False)
+DEBUG = env.bool("DEBUG", default=True)
 
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
@@ -50,10 +50,13 @@ INSTALLED_APPS = [
     "adrf",
     "django_bolt",
     "accounts",
+    # New swagger UI (auto-configures everything)
+    "modern_drf_swagger",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -61,6 +64,30 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+# settings.py
+MODERN_DRF_SWAGGER = {
+    # Basic Info (automatically configures drf-spectacular)
+    "TITLE": "My Company API Portal",
+    "DESCRIPTION": "Complete API documentation",
+    "VERSION": "1.0.8",
+    # Features
+    "ANALYTICS_ENABLED": True,
+    "HISTORY_ENABLED": True,
+    "MAX_HISTORY_PER_USER": 50,
+    "CODE_GENERATE_ENABLE": True,  # Show/hide Code Generation block in request panel
+    "ALLOW_ANONYMOUS": False,
+    # Schema Settings
+    "SCHEMA_PATH_PREFIX": r"/api/",  # Only show endpoints starting with /api/
+    # Authentication (auto-detected from REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES'])
+    # 'DEFAULT_AUTH_METHODS': ['bearer', 'basic'],  # Optional override - only set if auto-detection fails
+    # UI Settings
+    "ENDPOINTS_COLLAPSIBLE": True,
+    "ENDPOINTS_DEFAULT_COLLAPSED": False,
+    # Filtering
+    "EXCLUDE_PATHS": ["/admin/", "/internal/"],
+}
+
 
 ROOT_URLCONF = "config.urls"
 
@@ -137,6 +164,16 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+STATICFILES_DIRS = [
+    BASE_DIR / "static",  # Points to a 'static' folder in your root project directory
+]
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    # ...
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 # Django Bolt – JWT (uses SECRET_KEY if not set)
 BOLT_JWT_SECRET = None  # None = use SECRET_KEY
 BOLT_JWT_ALGORITHM = "HS256"

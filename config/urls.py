@@ -21,4 +21,5 @@ from django.urls import include, path
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("drf/", include("api_drf.urls")),
+    path("api/docs/", include("modern_drf_swagger.urls")),
 ]

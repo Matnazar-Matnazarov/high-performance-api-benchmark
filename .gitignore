@@ -221,3 +221,4 @@ nest/dist/
 # uv lock files
 uv.lock
 uv.lock.toml
+staticfiles/
